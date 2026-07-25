@@ -1,26 +1,3 @@
-# bun-react-tailwind-shadcn-template
+# MangaBaka Privacy Manager
 
-To install dependencies:
-
-```bash
-bun install
-```
-
-To start a development server:
-
-```bash
-bun dev
-```
-
-To run for production:
-
-```bash
-bun start
-```
-
-This project was created using `bun init` in bun v1.3.14. [Bun](https://bun.com) is a fast all-in-one JavaScript runtime.
-
-To add component:
-```bash
-bun x --bun shadcn add component-name
-```
+Access the app at https://fiddlekins.github.io/mangabaka-privacy-manager

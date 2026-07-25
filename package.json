@@ -4,10 +4,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "bun --hot src/index.ts",
-    "generate-mb-api": "bunx openapi-typescript https://mangabaka.org/api.json -o ./src/generated/mb-api.d.ts",
-    "start": "NODE_ENV=production bun src/index.ts",
-    "build": "bun run build.ts"
+    "dev": "bun run buildDevEnv; bun --hot src/index.ts",
+    "build": "NODE_ENV=production bun run scripts/build.ts",
+    "buildDevEnv": "bun run scripts/buildDevEnv.ts",
+    "generate-mb-api": "bunx openapi-typescript https://mangabaka.org/api.json -o ./src/generated/mb-api.d.ts"
   },
   "dependencies": {
     "@legendapp/list": "^3.3.3",

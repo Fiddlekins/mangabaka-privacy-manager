@@ -1,11 +1,14 @@
-import { serve } from "bun";
+import {env} from "@/env.ts";
+import {serve} from "bun";
 import index from "./index.html";
 
+const port = (new URL(env.APP_HOST)).port || 3000;
+
 const server = serve({
-  port: 3000,
+  port,
   routes: {
-    // Serve index.html for all unmatched routes.
-    "/*": index,
+    // Serve index.html for root only to match GitHub pages behaviour
+    "/": index,
   },
 
   development: process.env.NODE_ENV !== "production" && {
@@ -13,8 +16,8 @@ const server = serve({
     hmr: true,
 
     // Echo console logs from the browser to the server
-    console: true,
+    console: false,
   },
 });
 
-console.log(`🚀 Server running at ${server.url}`);
+console.log(`Server running at ${server.url}`);

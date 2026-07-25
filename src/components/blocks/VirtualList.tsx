@@ -105,7 +105,7 @@ export function VirtualList<ElementType>(
           </VirtualListRow>
         );
       }}
-      keyExtractor={(item, index) => index.toString()}
+      keyExtractor={(element, index) => index.toString()}
       numColumns={1}
       // recycleItems
       contentContainerStyle={{
