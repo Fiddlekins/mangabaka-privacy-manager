@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "bun run buildDevEnv; bun --hot src/index.ts",
     "build": "NODE_ENV=production bun run scripts/build.ts",
+    "deploy": "bun run build; gh-pages -d dist",
     "buildDevEnv": "bun run scripts/buildDevEnv.ts",
     "generate-mb-api": "bunx openapi-typescript https://mangabaka.org/api.json -o ./src/generated/mb-api.d.ts"
   },
@@ -33,6 +34,7 @@
     "@types/bun": "latest",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "gh-pages": "^6.3.0",
     "openapi-typescript": "^7.13.0",
     "shadcn": "^4.13.0",
     "tailwindcss": "^4.3.3"
