@@ -110,9 +110,15 @@
     --sidebar-ring: oklch(0.556 0 0);
 }
 
-/*For whatever reason the builtin for tailwind is not working*/
-@utility scrollbar-gutter-both {
-    scrollbar-gutter: stable both-edges;
+/*Required on the parent of the element that uses pr-scrollbar-padding-* utility*/
+@utility isolate-scrollbar-context {
+    container-type: inline-size;
+}
+
+/*Add enough padding on the scrollbar side that the total space matches the padding on the other*/
+@utility pr-scrollbar-padding-* {
+    /* calc(100cqi - 100%) measures the parent's width and subtracts the child width, giving you the scrollbar width */
+    padding-right: calc(calc(--spacing(--value(integer)) - calc(100cqi - 100%)));
 }
 
 @layer base {

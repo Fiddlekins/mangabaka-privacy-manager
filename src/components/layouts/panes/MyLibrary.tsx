@@ -1,17 +1,15 @@
 import {MangaBakaLucideIcon} from "@/assets/mangabaka-lucide-icon.tsx";
-import {type ContentRating, ContentRatingBadge} from "@/components/blocks/ContentRatingBadge.tsx";
-import {CoverImage} from "@/components/blocks/CoverImage.tsx";
-import {TitleElement} from "@/components/blocks/TitleElement.tsx";
+import {type ContentRating, ContentRatingBadge} from "@/components/blocks/Series/ContentRatingBadge.tsx";
+import {CoverImage} from "@/components/blocks/Series/CoverImage.tsx";
+import {TitleElement} from "@/components/blocks/Series/TitleElement.tsx";
+import {VirtualList} from "@/components/blocks/VirtualList.tsx";
 import {Badge} from "@/components/ui/badge.tsx";
 import {ButtonGroup} from "@/components/ui/button-group.tsx";
 import {Button} from "@/components/ui/button.tsx";
-import {cn} from "@/lib/utils.ts";
 import {layout$} from "@/state/layout.ts";
 import {type LibraryEntry, mbData$} from "@/state/mbData.ts";
 import {rules$} from "@/state/rules.ts";
 import {settings$} from "@/state/settings.ts";
-import {chunkArray} from "@/utils/chunkArray.ts";
-import {LegendList} from "@legendapp/list/react";
 import {observable} from "@legendapp/state";
 import {Memo, useValue} from "@legendapp/state/react";
 import {ExternalLinkIcon, EyeIcon, FileCog, HatGlassesIcon, ListXIcon} from "lucide-react";
@@ -95,7 +93,7 @@ function SeriesCardContent(
             }
           }</Memo>
         </ButtonGroup>
-        <a href={`https://mangabaka.org/${seriesId}`} target="_blank" rel="noopener noreferrer"
+        <a href={`https://mangabaka.org/${seriesId}`} target="_blank" rel="noopener"
            className="shrink min-w-0">
           <Button variant="secondary" size="sm" className="w-full hover:underline">
             <MangaBakaLucideIcon/>
@@ -154,57 +152,6 @@ function SeriesCard(
         </div>
       </div>
     </div>
-  )
-}
-
-function SeriesListRow(
-  {
-    className,
-    ...props
-  }: React.ComponentProps<"div">
-) {
-  return (
-    <div
-      className={cn("grid grid-flow-col auto-cols-fr gap-4", className)}
-      {...props}
-    />
-  )
-}
-
-function SeriesList(
-  {
-    columnCount
-  }: { columnCount: number }) {
-  const library = useValue(mbData$.library);
-  const scrollbarType = useValue(layout$.scrollbarType);
-  const rows = chunkArray(library, columnCount);
-
-  return (
-    // rowGap, estimatedItemSize and ListHeaderComponent are hardcoded due to laziness but should be calculated based on
-    //   spacing CSS variable and the height class of the list elements
-    // Due to LegendList behaviour quirks, columnCount is handled externally in combination with row elements to
-    //   properly control the gap between individual elements
-    <LegendList
-      data={rows}
-      renderItem={({item}) => {
-        return (
-          <SeriesListRow>
-            {item.map((libraryEntry, itemIndex) => (
-              libraryEntry ? <SeriesCard key={itemIndex} libraryEntry={libraryEntry}/> : <div key={itemIndex}/>
-            ))}
-          </SeriesListRow>
-        );
-      }}
-      keyExtractor={(item, index) => index.toString()}
-      numColumns={1}
-      // recycleItems
-      contentContainerStyle={{
-        rowGap: 16,
-      }}
-      estimatedItemSize={160}
-      className={`h-full ${scrollbarType === 'classic' ? 'scrollbar-gutter-both' : 'px-4'}`}
-      ListHeaderComponent={<div className="h-4"/>}
-    />
   );
 }
 
@@ -226,9 +173,17 @@ const columnCount$ = observable(() => {
 
 export function MyLibrary() {
   const columnCount = useValue(columnCount$);
+  const data = mbData$.library.filter(() => true);
+
   return (
     <div className="flex-1 min-h-0">
-      <SeriesList columnCount={columnCount}/>
+      <VirtualList
+        data={data}
+        columnCount={columnCount}
+        renderElement={(libraryEntry$, key) => (<SeriesCard key={key} libraryEntry={libraryEntry$.peek()}/>)}
+        elementHeightClass={'h-40'}
+        gap={4}
+      />
     </div>
   );
 }

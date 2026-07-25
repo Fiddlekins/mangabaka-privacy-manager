@@ -1,11 +1,9 @@
 import {observable} from '@legendapp/state';
 
 export type Breakpoint = 'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl' | '4xl';
-export type ScrollbarType = 'classic' | 'overlay';
 
 export const layout$ = observable({
   breakpoints: {} as Record<Breakpoint, boolean | undefined>,
-  scrollbarType: 'classic' as ScrollbarType,
 });
 
 function remToPx(rem: number) {
@@ -67,23 +65,3 @@ export function breakpointsInit() {
 
 breakpointsInit();
 
-function scrollbarTypeInit() {
-  const sentinel = document.createElement("div");
-  sentinel.style.cssText = "visibility:hidden; overflow:scroll; width:100px; position:absolute; top:-999px;";
-  document.body.appendChild(sentinel);
-
-  const detectScrollbarType = () => {
-    const scrollbarWidth = sentinel.offsetWidth - sentinel.clientWidth;
-    const newType = scrollbarWidth > 0 ? "classic" : "overlay";
-
-    if (newType !== layout$.scrollbarType.peek()) {
-      layout$.scrollbarType.set(newType);
-    }
-  }
-
-  detectScrollbarType();
-  const sentinelObserver = new ResizeObserver(() => detectScrollbarType());
-  sentinelObserver.observe(sentinel);
-}
-
-scrollbarTypeInit();
