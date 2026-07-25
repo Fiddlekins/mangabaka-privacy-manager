@@ -57,11 +57,13 @@ const navMain: NavMainItem[][] = [
       items: [
         {
           title: 'My Library',
-          url: 'https://mangabaka.org/my/library'
+          url: 'https://mangabaka.org/my/library',
+          noReferrer: false,
         },
         {
           title: 'Public Profile',
-          url: ''
+          url: '',
+          noReferrer: false,
         },
       ]
     },

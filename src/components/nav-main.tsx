@@ -24,6 +24,7 @@ export interface NavMainItem {
   items?: {
     title: string;
     url?: string;
+    noReferrer?: boolean;
   }[];
 }
 
@@ -69,8 +70,12 @@ export function NavMain(
                                               subItem.url ? (
                                                 <>
                                                   <SidebarMenuSubButton asChild>
-                                                    <a href={subItem.url} target="_blank" rel="noopener noreferrer"
-                                                       className="flex justify-between">
+                                                    <a
+                                                      href={subItem.url}
+                                                      target="_blank"
+                                                      rel={`noopener${subItem.noReferrer === false ? '' : ' noreferrer'}`}
+                                                      className="flex justify-between"
+                                                    >
                                                       <span>{subItem.title}</span>
                                                       <ExternalLinkIcon/>
                                                     </a>
@@ -104,8 +109,12 @@ export function NavMain(
                                     subItem.url ? (
                                       <>
                                         <SidebarMenuSubButton asChild>
-                                          <a href={subItem.url} target="_blank" rel="noopener noreferrer"
-                                             className="flex justify-between">
+                                          <a
+                                            href={subItem.url}
+                                            target="_blank"
+                                            rel={`noopener${subItem.noReferrer === false ? '' : ' noreferrer'}`}
+                                            className="flex justify-between"
+                                          >
                                             <span>{subItem.title}</span>
                                             <ExternalLinkIcon/>
                                           </a>
