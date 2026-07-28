@@ -10,6 +10,7 @@ type LoadState = 'initial' | 'loading' | 'complete' | 'failed';
 export interface LibraryEntry {
   seriesId: number;
   seriesIdAsString: string;
+  isTargetPrivate: boolean;
 }
 
 export const mbData$ = observable({
@@ -109,7 +110,7 @@ export async function loadLibrary() {
   }
 
   const exceptionsCurrent = rules$.exceptions.peek();
-  console.log(exceptionsCurrent);
+  const unsyncedExceptionTargetStates = rules$.unsyncedExceptionTargetStates.peek();
   const exceptionsNew = {} as Record<string, boolean>;
   const seriesIdToLibraryEntry = {} as Record<string, OpaqueObject<MbLibraryEntry>>;
   try {
@@ -119,7 +120,14 @@ export async function loadLibrary() {
       for (const libraryEntry of libraryPage) {
         const seriesId = libraryEntry.series.id;
         const opaqueEntry = ObservableHint.opaque(libraryEntry);
-        mbData$.library.push({seriesId, seriesIdAsString: `${seriesId}`});
+        const isTargetPrivate = unsyncedExceptionTargetStates[seriesId] ?
+          unsyncedExceptionTargetStates[seriesId] === 'private' :
+          libraryEntry.entry.is_private;
+        mbData$.library.push({
+          seriesId,
+          seriesIdAsString: `${seriesId}`,
+          isTargetPrivate,
+        });
         seriesIdToLibraryEntry[seriesId] = opaqueEntry;
         if (exceptionsCurrent[seriesId] === undefined) {
           exceptionsNew[seriesId] = false;
