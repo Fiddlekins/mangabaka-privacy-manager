@@ -1,23 +1,75 @@
 import {CoverImage} from "@/components/blocks/Series/CoverImage.tsx";
 import {SeriesCardHiddenContent} from "@/components/blocks/Series/SeriesCardHiddenContent.tsx";
 import {cn} from "@/lib/utils";
-import {mbData$} from "@/state/mbData.ts";
+import {type LibraryEntry, mbData$} from "@/state/mbData.ts";
 import {settings$} from "@/state/settings.ts";
+import type {Observable} from "@legendapp/state";
 import {useValue} from "@legendapp/state/react";
-import {EyeIcon, HatGlassesIcon} from "lucide-react";
+import {EyeIcon, HatGlassesIcon, MoveDownIcon} from "lucide-react";
 import * as React from "react";
+
+function PrivacyState(
+  {
+    libraryEntry$,
+    showTargetState = false,
+  }: {
+    libraryEntry$: Observable<LibraryEntry>,
+    showTargetState?: boolean
+  }) {
+  const seriesId = libraryEntry$.seriesId.peek();
+  const {entry} = mbData$.seriesIdToLibraryEntry.peek()[seriesId]!;
+  const isCurrentlyPrivate = entry.is_private;
+  const isTargetPrivate = useValue(libraryEntry$.isTargetPrivate);
+
+  let bgClassName: string;
+  if (!showTargetState || isCurrentlyPrivate === isTargetPrivate) {
+    if (isCurrentlyPrivate) {
+      bgClassName = 'bg-neutral-700 dark:bg-neutral-200 text-accent';
+    } else {
+      bgClassName = 'bg-neutral-200 dark:bg-neutral-800';
+    }
+  } else {
+    bgClassName = `bg-linear-to-t from-15% to-55% ${
+      isCurrentlyPrivate ? 'from-neutral-200 dark:from-neutral-800 text-accent' : 'from-neutral-700 dark:from-neutral-200'
+    } ${
+      isCurrentlyPrivate ? 'to-neutral-700 dark:to-neutral-200' : 'to-neutral-200 dark:to-neutral-800'
+    }`;
+  }
+
+  return (
+    <div className={`flex flex-col gap-1 items-center py-2 px-0.5 ${bgClassName}`}>
+      <div>
+        {entry.is_private ? (<HatGlassesIcon className="size-4"/>) : (<EyeIcon className="size-4"/>)}
+      </div>
+      <div className="[writing-mode:vertical-rl] [text-orientation:mixed]">
+        {entry.is_private ? 'Private' : 'Public'}
+      </div>
+      {(showTargetState && isCurrentlyPrivate !== isTargetPrivate) && (
+        <>
+          <MoveDownIcon className={`mt-auto mb-2 size-5 ${isTargetPrivate ? 'text-accent' : 'text-foreground'}`}/>
+          {isTargetPrivate ?
+            (<HatGlassesIcon className="size-4 text-accent"/>) :
+            (<EyeIcon className="size-4 text-foreground"/>)}
+        </>
+      )}
+    </div>
+  );
+}
 
 export function SeriesCardContainer(
   {
-    seriesId,
+    libraryEntry$,
     content,
+    showTargetState = false,
     className,
   }: {
-    seriesId: number;
+    libraryEntry$: Observable<LibraryEntry>,
     content: React.ReactNode;
+    showTargetState?: boolean
   } & Pick<React.ComponentProps<"div">, 'className'>,
 ) {
-  const {entry, series} = mbData$.seriesIdToLibraryEntry.peek()[seriesId]!;
+  const seriesId = libraryEntry$.seriesId.peek();
+  const {series} = mbData$.seriesIdToLibraryEntry.peek()[seriesId]!;
   const isContentWarning = !useValue(settings$.displayContentRating[series.content_rating]);
 
   return (
@@ -28,16 +80,7 @@ export function SeriesCardContainer(
       {isContentWarning ? (
         <SeriesCardHiddenContent contentRating={series.content_rating}/>
       ) : content}
-      <div className={`flex flex-col gap-2 items-center py-2 px-0.5 ${
-        entry.is_private ? "bg-neutral-700 dark:bg-neutral-200 text-accent" : "bg-neutral-200 dark:bg-neutral-800"
-      }`}>
-        <div>
-          {entry.is_private ? (<HatGlassesIcon className="size-4"/>) : (<EyeIcon className="size-4"/>)}
-        </div>
-        <div className="[writing-mode:vertical-rl] [text-orientation:mixed]">
-          {entry.is_private ? 'Private' : 'Public'}
-        </div>
-      </div>
+      <PrivacyState libraryEntry$={libraryEntry$} showTargetState={showTargetState}/>
     </div>
   );
 }

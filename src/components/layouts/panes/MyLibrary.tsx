@@ -9,6 +9,7 @@ import {seriesColumnCount$} from "@/components/blocks/Series/utils/seriesColumnC
 import {ViewOnMangaBakaButton} from "@/components/blocks/Series/ViewOnMangaBakaButton.tsx";
 import {VirtualList} from "@/components/blocks/VirtualList.tsx";
 import {type LibraryEntry, mbData$} from "@/state/mbData.ts";
+import type {Observable} from "@legendapp/state";
 import {useValue} from "@legendapp/state/react";
 import * as React from "react";
 
@@ -37,15 +38,15 @@ function SeriesCardContent(
 
 function SeriesCard(
   {
-    libraryEntry,
+    libraryEntry$,
   }: {
-    libraryEntry: LibraryEntry,
+    libraryEntry$: Observable<LibraryEntry>,
   }) {
-  const seriesId = libraryEntry.seriesId;
+  const seriesId = libraryEntry$.seriesId.peek();
 
   return (
     <SeriesCardContainer
-      seriesId={seriesId}
+      libraryEntry$={libraryEntry$}
       content={<SeriesCardContent seriesId={seriesId}/>}
     />
   );
@@ -69,7 +70,7 @@ export function MyLibrary() {
       <VirtualList
         data={data}
         columnCount={columnCount}
-        renderElement={(libraryEntry$, key) => (<SeriesCard key={key} libraryEntry={libraryEntry$.peek()}/>)}
+        renderElement={(libraryEntry$, key) => (<SeriesCard key={key} libraryEntry$={libraryEntry$}/>)}
         elementHeightClass={'h-40'}
         gap={4}
       />

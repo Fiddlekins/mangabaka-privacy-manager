@@ -94,9 +94,10 @@ function SeriesCard(
 
   return (
     <SeriesCardContainer
-      seriesId={seriesId}
+      libraryEntry$={libraryEntry$}
       content={<SeriesCardContent libraryEntry$={libraryEntry$}/>}
       className={isException ? '' : 'opacity-25'}
+      showTargetState
     />
   );
 }
