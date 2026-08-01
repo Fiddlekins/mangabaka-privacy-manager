@@ -1,6 +1,6 @@
 import {Button} from "@/components/ui/button.tsx";
 import {Tooltip, TooltipContent, TooltipTrigger} from "@/components/ui/tooltip.tsx";
-import {rules$} from "@/state/rules.ts";
+import {config$} from "@/state/config.ts";
 import {useValue} from "@legendapp/state/react";
 import {FileCog, ListXIcon} from "lucide-react";
 import * as React from "react";
@@ -8,7 +8,7 @@ import * as React from "react";
 export function ExceptionToggleButtons(
   {seriesId}: { seriesId: number },
 ) {
-  const isException = useValue(rules$.exceptions[seriesId]!);
+  const isException = useValue(config$.exceptions[seriesId]!);
   return (
     <Tooltip>
       <TooltipTrigger asChild>
@@ -16,7 +16,7 @@ export function ExceptionToggleButtons(
           variant="outline"
           size="sm"
           onClick={() => {
-            rules$.exceptions[seriesId]!.set((prev) => !prev);
+            config$.exceptions[seriesId]!.set((prev) => !prev);
           }}
         >
           {isException ? (

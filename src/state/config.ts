@@ -1,14 +1,14 @@
 import {isValidObject} from "@/state/utils/validation/isValidObject.ts";
 import {isValidString} from "@/state/utils/validation/isValidString.ts";
 import {observable} from '@legendapp/state';
-import {ObservablePersistLocalStorage} from "@legendapp/state/persist-plugins/local-storage"
+import {ObservablePersistLocalStorage} from "@legendapp/state/persist-plugins/local-storage";
 import {synced} from "@legendapp/state/sync";
 import {isValidBoolean} from "./utils/validation/isValidBoolean.ts";
 import {validate} from "./utils/validation/validate.ts";
 
 export type TargetState = 'private' | 'public';
 
-export const rules$ = observable(synced({
+export const config$ = observable(synced({
     initial: {
       exceptions: {} as Record<string, boolean>,
       unsyncedExceptionTargetStates: {} as Record<string, TargetState>,

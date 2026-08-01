@@ -10,7 +10,7 @@ import {VirtualList} from "@/components/blocks/VirtualList.tsx";
 import {Button} from "@/components/ui/button.tsx";
 import {Switch} from "@/components/ui/switch.tsx";
 import {type LibraryEntry, mbData$} from "@/state/mbData.ts";
-import {rules$} from "@/state/rules.ts";
+import {config$} from "@/state/config.ts";
 import type {Observable} from "@legendapp/state";
 import {useValue} from "@legendapp/state/react";
 import {EyeIcon, HatGlassesIcon} from "lucide-react";
@@ -38,9 +38,9 @@ function PrivacySwitch(
         const seriesId = libraryEntry$.seriesId.peek();
         const {is_private} = mbData$.seriesIdToLibraryEntry.peek()[seriesId]!.entry;
         if (newValue === is_private) {
-          rules$.unsyncedExceptionTargetStates[seriesId]?.delete();
+          config$.unsyncedExceptionTargetStates[seriesId]?.delete();
         } else {
-          rules$.unsyncedExceptionTargetStates[seriesId]?.set(newValue ? 'private' : 'public');
+          config$.unsyncedExceptionTargetStates[seriesId]?.set(newValue ? 'private' : 'public');
         }
       }}
     >
@@ -90,7 +90,7 @@ function SeriesCard(
     libraryEntry$: Observable<LibraryEntry>,
   }) {
   const seriesId = libraryEntry$.peek().seriesId;
-  const isException = useValue(rules$.exceptions[seriesId]!);
+  const isException = useValue(config$.exceptions[seriesId]!);
 
   return (
     <SeriesCardContainer
@@ -110,7 +110,7 @@ export function Exceptions() {
   const data = useMemo(() => {
     return mbData$.library.filter((libraryEntry$) => {
       const {seriesId} = libraryEntry$.peek();
-      return rules$.exceptions[seriesId]?.peek() === true;
+      return config$.exceptions[seriesId]?.peek() === true;
     });
   }, []);
 
