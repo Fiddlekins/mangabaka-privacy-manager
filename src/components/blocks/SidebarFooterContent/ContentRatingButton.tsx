@@ -6,6 +6,7 @@ import {
   DropdownMenuLabel
 } from "@/components/ui/dropdown-menu.tsx";
 import {app$} from "@/state/app.ts";
+import type {ContentRating} from "@/state/mbData.ts";
 import {settings$} from "@/state/settings.ts";
 import type {ObservableBoolean} from "@legendapp/state";
 import {Memo, useValue} from "@legendapp/state/react";
@@ -88,14 +89,14 @@ function ContentRatingMenu() {
   );
 }
 
-const contentRatingToClassName = {
+const contentRatingToClassName: Record<ContentRating, string> = {
   safe: "",
   suggestive: "text-rose-200",
   erotica: "text-rose-400",
   pornographic: "text-rose-600",
-}
+};
 
-export function ContentRating() {
+export function ContentRatingButton() {
   return (
     <SidebarFooterButton
       asChild={true}

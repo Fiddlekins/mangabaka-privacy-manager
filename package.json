@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "bun run buildDevEnv; bun --hot src/index.ts",
+    "typecheck": "bunx tsc --noEmit",
     "build": "NODE_ENV=production bun run scripts/build.ts",
     "deploy": "bun run build; gh-pages -d dist",
     "buildDevEnv": "bun run scripts/buildDevEnv.ts",

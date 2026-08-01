@@ -82,7 +82,7 @@ function ThemeMenu() {
   );
 }
 
-export function Theme() {
+export function ThemeButton() {
   return (
     <SidebarFooterButton
       asChild={true}

@@ -6,6 +6,7 @@ import {beginBatch, endBatch, observable, ObservableHint, type OpaqueObject} fro
 type MbUser = paths['/v1/my/profile']['get']['responses']['200']['content']['application/json']['data'];
 type MbLibraryEntry = components["schemas"]["LibraryEntryV2"];
 type LoadState = 'initial' | 'loading' | 'complete' | 'failed';
+export type ContentRating = MbLibraryEntry['series']['content_rating'];
 
 export interface LibraryEntry {
   seriesId: number;

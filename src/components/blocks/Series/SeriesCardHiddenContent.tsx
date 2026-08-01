@@ -1,4 +1,5 @@
-import {type ContentRating, ContentRatingBadge} from "@/components/blocks/Series/ContentRatingBadge.tsx";
+import {ContentRatingBadge} from "@/components/blocks/Series/ContentRatingBadge.tsx";
+import type {ContentRating} from "@/state/mbData.ts";
 import * as React from "react";
 
 export function SeriesCardHiddenContent(

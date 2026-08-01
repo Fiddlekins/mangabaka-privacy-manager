@@ -1,10 +1,9 @@
 import {Badge} from "@/components/ui/badge.tsx";
+import type {ContentRating} from "@/state/mbData.ts";
 import {BananaIcon, ChurchIcon} from "lucide-react";
 import * as React from "react";
 
-export type ContentRating = 'safe' | 'suggestive' | 'erotica' | 'pornographic'
-
-const contentRatingBadgeClassNames = {
+const contentRatingBadgeClassNames: Record<ContentRating, string> = {
   'safe': 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200',
   'suggestive': 'bg-rose-100 text-rose-700 dark:bg-rose-900 dark:text-rose-300',
   'erotica': 'bg-rose-200 text-rose-800 dark:bg-rose-800 dark:text-rose-200',

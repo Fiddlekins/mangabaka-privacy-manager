@@ -1,3 +1,4 @@
+import type {ContentRating} from "@/state/mbData.ts";
 import {settings$} from "@/state/settings.ts";
 import {observable, observe} from '@legendapp/state';
 
@@ -11,7 +12,7 @@ export type PaneId =
   | 'mangabaka';
 
 export const app$ = observable({
-  maxEnabledContentRating: () => {
+  maxEnabledContentRating: (): ContentRating => {
     const displayContentRating = settings$.displayContentRating.get();
     if (displayContentRating.pornographic) {
       return 'pornographic';

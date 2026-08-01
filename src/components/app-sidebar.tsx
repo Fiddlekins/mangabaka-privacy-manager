@@ -1,7 +1,7 @@
 "use client"
 
 import {MangaBakaLucideIcon} from "@/assets/mangabaka-lucide-icon.tsx";
-import {SidebarFooterContent} from "@/components/blocks/SidebarFooterContent/sidebar-footer-content.tsx";
+import {SidebarFooterContent} from "@/components/blocks/SidebarFooterContent/SidebarFooterContent.tsx";
 import {NavMain, type NavMainItem} from "@/components/nav-main"
 import {NavUser} from "@/components/nav-user"
 import {SidebarHeaderContent} from "@/components/sidebar-header-content.tsx"
