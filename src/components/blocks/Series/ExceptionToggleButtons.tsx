@@ -5,38 +5,6 @@ import {useValue} from "@legendapp/state/react";
 import {FileCog, ListXIcon} from "lucide-react";
 import * as React from "react";
 
-// export function ExceptionToggleButtons(
-//   {seriesId}: { seriesId: number },
-// ) {
-//   const isException = useValue(rules$.exceptions[seriesId]!);
-//   const activeClassName ='';// 'bg-primary/10 dark:bg-primary/15';
-//   const inactiveClassName = 'text-muted-foreground bg-muted';
-//   return (
-//     <ButtonGroup>
-//       <Button
-//         variant="outline" size="sm" className={`${isException ? inactiveClassName : activeClassName}`}
-//         onClick={() => {
-//           if (isException) {
-//             rules$.exceptions[seriesId]!.set(false);
-//           }
-//         }}
-//       >
-//         <FileCog/>
-//       </Button>
-//       <Button
-//         variant="outline" size="sm" className={`${isException ? activeClassName : inactiveClassName}`}
-//         onClick={() => {
-//           if (!isException) {
-//             rules$.exceptions[seriesId]!.set(true);
-//           }
-//         }}
-//       >
-//         <ListXIcon/>
-//       </Button>
-//     </ButtonGroup>
-//   );
-// }
-
 export function ExceptionToggleButtons(
   {seriesId}: { seriesId: number },
 ) {
