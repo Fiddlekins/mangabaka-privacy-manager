@@ -1,12 +1,10 @@
-import type {components} from "@/generated/mb-api";
-
-type Title = NonNullable<components['schemas']['SeriesV2Full']['titles']>[number];
+import type {MbTitle} from "@/state/mbData.ts";
 
 export function TitleElement(
   {
     title,
   }: {
-    title?: Title
+    title?: MbTitle
   }
 ) {
   const titleText = title?.title || 'Error: missing title';
