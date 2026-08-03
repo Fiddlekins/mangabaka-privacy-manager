@@ -1,42 +1,152 @@
-import {isValidObject} from "@/state/utils/validation/isValidObject.ts";
-import {isValidString} from "@/state/utils/validation/isValidString.ts";
+import type {ContentRating, TagWeight} from "@/state/mbData.ts";
+import {assertTypeEquivalence} from "@/state/utils/assertTypeEquivalence.ts";
+import {validateSyncInput} from "@/state/utils/validateSyncInput.ts";
 import {observable} from '@legendapp/state';
 import {ObservablePersistLocalStorage} from "@legendapp/state/persist-plugins/local-storage";
 import {synced} from "@legendapp/state/sync";
-import {isValidBoolean} from "./utils/validation/isValidBoolean.ts";
-import {validate} from "./utils/validation/validate.ts";
+import {z} from "zod";
 
 export type TargetState = 'private' | 'public';
 
+export type RuleClauseContentRating = {
+  type: 'contentRating';
+  matchRatings: ContentRating[];
+};
+
+export type RuleClauseTag = {
+  type: 'tag';
+  tagId: number;
+  matchTagChildren: boolean;
+  matchTagWeight: TagWeight[];
+  matchImplicit: boolean;
+};
+
+export type RuleClauseUserRating = {
+  type: 'userRating';
+  matchValue: number;
+  comparison: '>' | '>=' | '=' | '<=' | '<';
+};
+
+export type RuleClause = RuleClauseContentRating | RuleClauseTag | RuleClauseUserRating;
+
+export type Rule = {
+  id: string;
+  name?: string;
+  operator: 'AND' | 'OR';
+  clauses: RuleClause[];
+  targetPrivacy: TargetState;
+};
+
+type Config$ = {
+  exceptions: Record<string, boolean>;
+  unsyncedExceptionTargetStates: Record<string, TargetState>;
+  rules: Rule[];
+}
+
+const TargetStateSchema = z.literal(['private', 'public']);
+const TagWeightSchema = z.literal(['core', 'defining', 'recurrent', 'incidental', 'unweighted']);
+const ContentRatingSchema = z.literal(['safe', 'suggestive', 'erotica', 'pornographic']);
+const ComparisonSchema = z.literal(['>', '>=', '=', '<=', '<']);
+const OperatorSchema = z.literal(['AND', 'OR']);
+
+const RuleClauseContentRatingSchema = z.strictObject({
+  type: z.literal('contentRating'),
+  matchRatings: z.array(ContentRatingSchema),
+});
+const RuleClauseContentRatingSchemaPartial = z.strictObject({
+  type: z.literal('contentRating'),
+  matchRatings: z.array(ContentRatingSchema),
+}).partial();
+
+const RuleClauseTagSchema = z.strictObject({
+  type: z.literal('tag'),
+  tagId: z.number(),
+  matchTagChildren: z.boolean(),
+  matchTagWeight: z.array(TagWeightSchema),
+  matchImplicit: z.boolean(),
+});
+const RuleClauseTagSchemaPartial = z.strictObject({
+  type: z.literal('tag'),
+  tagId: z.number(),
+  matchTagChildren: z.boolean(),
+  matchTagWeight: z.array(TagWeightSchema),
+  matchImplicit: z.boolean(),
+}).partial();
+
+const RuleClauseUserRatingSchema = z.strictObject({
+  type: z.literal('userRating'),
+  matchValue: z.number(),
+  comparison: ComparisonSchema,
+});
+const RuleClauseUserRatingSchemaPartial = z.strictObject({
+  type: z.literal('userRating'),
+  matchValue: z.number(),
+  comparison: ComparisonSchema,
+}).partial();
+
+const RuleClauseSchema = z.discriminatedUnion('type', [
+  RuleClauseContentRatingSchema,
+  RuleClauseTagSchema,
+  RuleClauseUserRatingSchema,
+]);
+const RuleClauseSchemaPartial = z.discriminatedUnion('type', [
+  RuleClauseContentRatingSchemaPartial,
+  RuleClauseTagSchemaPartial,
+  RuleClauseUserRatingSchemaPartial,
+]);
+
+const RuleSchema = z.strictObject({
+  id: z.string(),
+  name: z.string().optional(),
+  operator: OperatorSchema,
+  clauses: z.array(RuleClauseSchema),
+  targetPrivacy: TargetStateSchema,
+});
+const RuleSchemaPartial = z.strictObject({
+  id: z.string(),
+  name: z.string().optional(),
+  operator: OperatorSchema,
+  clauses: z.array(RuleClauseSchemaPartial),
+  targetPrivacy: TargetStateSchema,
+}).partial();
+
+const ConfigSchema = z.strictObject({
+  exceptions: z.record(z.string(), z.boolean()),
+  unsyncedExceptionTargetStates: z.record(z.string(), TargetStateSchema),
+  rules: z.array(RuleSchema),
+});
+const ConfigSchemaPartial = z.strictObject({
+  exceptions: z.record(z.string(), z.boolean()),
+  unsyncedExceptionTargetStates: z.record(z.string(), TargetStateSchema),
+  rules: z.array(RuleSchemaPartial),
+}).partial();
+
+assertTypeEquivalence<z.infer<typeof ConfigSchema>, Config$>(true);
+
+const initial: Config$ = {
+  exceptions: {},
+  unsyncedExceptionTargetStates: {},
+  rules: []
+};
+
 export const config$ = observable(synced({
-    initial: {
-      exceptions: {} as Record<string, boolean>,
-      unsyncedExceptionTargetStates: {} as Record<string, TargetState>,
-    },
+    initial,
     persist: {
       name: 'mpm-rules',
       plugin: ObservablePersistLocalStorage,
       transform: {
         load: (value) => {
-          validate(value, 'exceptions', isValidObject());
-          if (value.exceptions) {
-            for (const key of Object.keys(value.exceptions)) {
-              validate(value.exceptions, key, isValidBoolean());
-            }
-          }
-          validate(value, 'unsyncedExceptionTargetStates', isValidObject());
-          if (value.unsyncedExceptionTargetStates) {
-            for (const key of Object.keys(value.unsyncedExceptionTargetStates)) {
-              if (value.exceptions[key]) {
-                validate(value.unsyncedExceptionTargetStates, key, isValidString({oneOf: ['private', 'public']}));
-              } else {
+          const validatedInput = validateSyncInput(ConfigSchema, ConfigSchemaPartial, value);
+          if (validatedInput.unsyncedExceptionTargetStates) {
+            for (const key of Object.keys(validatedInput.unsyncedExceptionTargetStates)) {
+              if (!validatedInput?.exceptions?.[key]) {
                 // Unsynced target state for an entry that was removed from the exceptions list before page reload is
                 //   cleared away since it seems highly unlikely that a user would expect the app to keep remembering it
-                delete value.unsyncedExceptionTargetStates[key];
+                delete validatedInput.unsyncedExceptionTargetStates[key];
               }
             }
           }
-          return value;
+          return validatedInput;
         },
         save: (value) => {
           // If I'm being perfectly honest the documentation (and design?) of this part of LegendState is terrible.
@@ -49,7 +159,6 @@ export const config$ = observable(synced({
           if (value.exceptions) {
             for (const [seriesId, isException] of Object.entries(value.exceptions)) {
               if (!isException) {
-                delete value.exceptions[seriesId];
                 value.exceptions[seriesId] = undefined;
               }
             }
@@ -60,3 +169,16 @@ export const config$ = observable(synced({
     }
   }
 ));
+
+export function validateImportedConfig(input: unknown) {
+  const result = ConfigSchema.safeParse(input);
+  if (result.error) {
+    return {
+      errorMessage: z.prettifyError(result.error),
+    };
+  } else {
+    return {
+      data: result.data,
+    };
+  }
+}

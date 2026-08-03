@@ -11,6 +11,7 @@ export type MbLibraryEntry = Omit<components["schemas"]["LibraryEntryV2"], 'seri
 export type MbLibraryEntryTag = NonNullable<components["schemas"]["SeriesV2Full"]["tags"]>[number];
 export type MbTitle = NonNullable<MbLibraryEntry['series']['titles']>[number];
 export type ContentRating = MbLibraryEntry['series']['content_rating'];
+export type TagWeight = MbLibraryEntryTag['weight'];
 export type LoadState = 'initial' | 'loading' | 'complete' | 'failed';
 
 export interface LibraryEntry {

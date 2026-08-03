@@ -2,23 +2,25 @@ import {SidebarFooterButton} from "@/components/blocks/SidebarFooterContent/Side
 import {Button} from "@/components/ui/button.tsx";
 import {DropdownMenuContent, DropdownMenuGroup, DropdownMenuLabel} from "@/components/ui/dropdown-menu.tsx";
 import {app$} from "@/state/app.ts";
-import {settings$} from "@/state/settings.ts";
+import {settings$, type ThemeId} from "@/state/settings.ts";
 import {Memo, useValue} from "@legendapp/state/react";
 import {type LucideIcon, MonitorIcon, MoonIcon, SunIcon} from "lucide-react";
 import * as React from "react";
+
+type ThemeMenuItemProps = {
+  id: ThemeId;
+  content: {
+    label: string;
+    icon?: LucideIcon;
+    iconClassname?: string;
+  }
+}
 
 function ThemeMenuItem(
   {
     id,
     content,
-  }: {
-    id: string;
-    content: {
-      label: string;
-      icon?: LucideIcon;
-      iconClassname?: string;
-    };
-  }
+  }: ThemeMenuItemProps
 ) {
   const isSelected = useValue(settings$.themeId) === id;
   return (
@@ -38,13 +40,12 @@ function ThemeMenuItem(
   )
 }
 
-const menuConfig = [
+const menuConfig: ThemeMenuItemProps[] = [
   {
     id: 'light',
     content: {
       label: 'Light',
       icon: SunIcon,
-      iconClassname: ""
     },
   },
   {
@@ -52,7 +53,6 @@ const menuConfig = [
     content: {
       label: 'Dark',
       icon: MoonIcon,
-      iconClassname: ""
     },
   },
   {
@@ -60,7 +60,6 @@ const menuConfig = [
     content: {
       label: 'System',
       icon: MonitorIcon,
-      iconClassname: ""
     },
   },
 ];
