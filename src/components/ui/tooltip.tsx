@@ -1,12 +1,13 @@
-import * as React from "react"
-import { Tooltip as TooltipPrimitive } from "radix-ui"
+import {cn} from "@/lib/utils"
+import {Tooltip as TooltipPrimitive} from "radix-ui"
+import * as React from "react";
+import {useState} from "react";
 
-import { cn } from "@/lib/utils"
-
-function TooltipProvider({
-  delayDuration = 0,
-  ...props
-}: React.ComponentProps<typeof TooltipPrimitive.Provider>) {
+function TooltipProvider(
+  {
+    delayDuration = 0,
+    ...props
+  }: React.ComponentProps<typeof TooltipPrimitive.Provider>) {
   return (
     <TooltipPrimitive.Provider
       data-slot="tooltip-provider"
@@ -16,24 +17,27 @@ function TooltipProvider({
   )
 }
 
-function Tooltip({
-  ...props
-}: React.ComponentProps<typeof TooltipPrimitive.Root>) {
+function Tooltip(
+  {
+    ...props
+  }: React.ComponentProps<typeof TooltipPrimitive.Root>) {
   return <TooltipPrimitive.Root data-slot="tooltip" {...props} />
 }
 
-function TooltipTrigger({
-  ...props
-}: React.ComponentProps<typeof TooltipPrimitive.Trigger>) {
+function TooltipTrigger(
+  {
+    ...props
+  }: React.ComponentProps<typeof TooltipPrimitive.Trigger>) {
   return <TooltipPrimitive.Trigger data-slot="tooltip-trigger" {...props} />
 }
 
-function TooltipContent({
-  className,
-  sideOffset = 0,
-  children,
-  ...props
-}: React.ComponentProps<typeof TooltipPrimitive.Content>) {
+function TooltipContent(
+  {
+    className,
+    sideOffset = 0,
+    children,
+    ...props
+  }: React.ComponentProps<typeof TooltipPrimitive.Content>) {
   return (
     <TooltipPrimitive.Portal>
       <TooltipPrimitive.Content
@@ -46,10 +50,44 @@ function TooltipContent({
         {...props}
       >
         {children}
-        <TooltipPrimitive.Arrow className="z-50 size-2.5 translate-y-[calc(-50%_-_2px)] rotate-45 rounded-[2px] bg-foreground fill-foreground" />
+        <TooltipPrimitive.Arrow
+          className="z-50 size-2.5 translate-y-[calc(-50%_-_2px)] rotate-45 rounded-[2px] bg-foreground fill-foreground"/>
       </TooltipPrimitive.Content>
     </TooltipPrimitive.Portal>
   )
 }
 
-export { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider }
+// Avoids mounting full tooltip tree until it's required, this actually gains tangible performance somehow...
+function LazyTooltip(
+  {
+    children,
+    content,
+    asChild = true,
+  }: {
+    children: React.ReactElement;
+    content: React.ReactNode;
+    asChild?: boolean;
+  }) {
+  const [enabled, setEnabled] = useState(false);
+  if (!enabled) {
+    // It would be nice to find a way to avoid inserting a div here
+    return (
+      <div
+        onPointerEnter={() => setEnabled(true)}
+        onTouchStart={() => setEnabled(true)}
+      >
+        {children}
+      </div>
+    );
+  }
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild={asChild}>
+        {children}
+      </TooltipTrigger>
+      <TooltipContent>{content}</TooltipContent>
+    </Tooltip>
+  );
+}
+
+export {Tooltip, TooltipTrigger, TooltipContent, TooltipProvider, LazyTooltip};

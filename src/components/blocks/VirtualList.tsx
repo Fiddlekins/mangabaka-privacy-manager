@@ -2,6 +2,7 @@ import {cn} from "@/lib/utils.ts";
 import {chunkArray} from "@/utils/chunkArray.ts";
 import {LegendList} from "@legendapp/list/react";
 import * as React from "react";
+import {useMemo} from "react";
 
 interface GapClasses {
   headerHeight: string;
@@ -83,7 +84,9 @@ export function VirtualList<ElementType>(
     elementHeightClass: string;
     gap?: number;
   }) {
-  const rows = chunkArray(data, columnCount);
+  const rows = useMemo(() => {
+    return chunkArray(data, columnCount);
+  }, [data, columnCount]);
   // rowGap, estimatedItemSize and ListHeaderComponent are hardcoded due to laziness but should be calculated based on
   //   spacing CSS variable and the height class of the list elements
   // Due to LegendList behaviour quirks, columnCount is handled externally in combination with row elements to
@@ -112,7 +115,7 @@ export function VirtualList<ElementType>(
         rowGap: gap * spacing,
       }}
       contentContainerClassName={gapClasses.rightPadding}
-      estimatedItemSize={estimatedItemSize}
+      getFixedItemSize={() => estimatedItemSize}
       className={`h-full isolate-scrollbar-context ${gapClasses.leftPadding}`}
       ListHeaderComponent={<div className={gapClasses.headerHeight}/>}
     />

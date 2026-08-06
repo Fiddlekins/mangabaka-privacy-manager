@@ -1,5 +1,5 @@
 import {Button} from "@/components/ui/button.tsx";
-import {Tooltip, TooltipContent, TooltipTrigger} from "@/components/ui/tooltip.tsx";
+import {LazyTooltip} from "@/components/ui/tooltip.tsx";
 import {config$} from "@/state/config.ts";
 import {useValue} from "@legendapp/state/react";
 import {FileCog, ListXIcon} from "lucide-react";
@@ -10,27 +10,26 @@ export function ExceptionToggleButtons(
 ) {
   const isException = useValue(config$.exceptions[seriesId]!);
   return (
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => {
-            config$.exceptions[seriesId]!.set((prev) => !prev);
-          }}
-        >
-          {isException ? (
-            <ListXIcon/>
-          ) : (
-            <FileCog/>
-          )}
-        </Button>
-      </TooltipTrigger>
-      <TooltipContent>
+    <LazyTooltip
+      content={(
         <p>
           {isException ? 'Privacy managed manually' : 'Privacy automated by rules'}
         </p>
-      </TooltipContent>
-    </Tooltip>
+      )}
+    >
+      <Button
+        variant="outline"
+        size="sm"
+        onClick={() => {
+          config$.exceptions[seriesId]!.set((prev) => !prev);
+        }}
+      >
+        {isException ? (
+          <ListXIcon/>
+        ) : (
+          <FileCog/>
+        )}
+      </Button>
+    </LazyTooltip>
   );
 }

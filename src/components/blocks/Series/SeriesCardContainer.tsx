@@ -7,6 +7,7 @@ import type {Observable} from "@legendapp/state";
 import {useValue} from "@legendapp/state/react";
 import {EyeIcon, HatGlassesIcon, MoveDownIcon} from "lucide-react";
 import * as React from "react";
+import {memo, useDeferredValue} from "react";
 
 function PrivacyState(
   {
@@ -56,6 +57,35 @@ function PrivacyState(
   );
 }
 
+const SeriesCardContainerInner = memo(function SeriesCardContainerInner(
+  {
+    libraryEntry$,
+    content,
+    isContentWarning,
+    showTargetState = false,
+    className,
+  }: {
+    libraryEntry$: Observable<LibraryEntry>,
+    content: React.ReactNode;
+    isContentWarning: boolean
+    showTargetState?: boolean
+  } & Pick<React.ComponentProps<"div">, 'className'>,
+) {
+  const seriesId = libraryEntry$.seriesId.peek();
+  const {series} = mbData$.seriesIdToLibraryEntry.peek()[seriesId]!;
+  return (
+    <div className={cn(className, "h-40 border rounded-lg flex overflow-hidden")}>
+      <div className="overflow-hidden w-21/100 shrink-0">
+        <CoverImage cover={series.cover} forceBlur={isContentWarning}/>
+      </div>
+      {isContentWarning ? (
+        <SeriesCardHiddenContent contentRating={series.content_rating}/>
+      ) : content}
+      <PrivacyState libraryEntry$={libraryEntry$} showTargetState={showTargetState}/>
+    </div>
+  );
+})
+
 export function SeriesCardContainer(
   {
     libraryEntry$,
@@ -71,16 +101,16 @@ export function SeriesCardContainer(
   const seriesId = libraryEntry$.seriesId.peek();
   const {series} = mbData$.seriesIdToLibraryEntry.peek()[seriesId]!;
   const isContentWarning = !useValue(settings$.displayContentRating[series.content_rating]);
-
+  // The deferred value means that toggling content rating doesn't block the wider UI and instead defers the series card
+  //   update rendering until it can complete in time.
+  const deferredIsContentWarning = useDeferredValue(isContentWarning);
   return (
-    <div className={cn(className, "h-40 border rounded-lg flex overflow-hidden")}>
-      <div className="overflow-hidden w-21/100 shrink-0">
-        <CoverImage cover={series.cover} forceBlur={isContentWarning}/>
-      </div>
-      {isContentWarning ? (
-        <SeriesCardHiddenContent contentRating={series.content_rating}/>
-      ) : content}
-      <PrivacyState libraryEntry$={libraryEntry$} showTargetState={showTargetState}/>
-    </div>
+    <SeriesCardContainerInner
+      libraryEntry$={libraryEntry$}
+      content={content}
+      isContentWarning={deferredIsContentWarning}
+      showTargetState={showTargetState}
+      className={className}
+    />
   );
 }
