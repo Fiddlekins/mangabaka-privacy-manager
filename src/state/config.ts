@@ -8,6 +8,10 @@ import {z} from "zod";
 
 export type TargetState = 'private' | 'public';
 
+export type RuleClauseAll = {
+  type: 'all';
+};
+
 export type RuleClauseContentRating = {
   type: 'contentRating';
   matchRatings: ContentRating[];
@@ -24,14 +28,15 @@ export type RuleClauseTag = {
 export type RuleClauseUserRating = {
   type: 'userRating';
   matchValue: number;
-  comparison: '>' | '>=' | '=' | '<=' | '<';
+  comparison: 'gt' | 'gte' | 'eq' | 'lte' | 'lt';
 };
 
-export type RuleClause = RuleClauseContentRating | RuleClauseTag | RuleClauseUserRating;
+export type RuleClause = RuleClauseAll | RuleClauseContentRating | RuleClauseTag | RuleClauseUserRating;
 
 export type Rule = {
   id: string;
   name?: string;
+  description?: string;
   operator: 'AND' | 'OR';
   clauses: RuleClause[];
   targetPrivacy: TargetState;
@@ -46,8 +51,15 @@ type Config$ = {
 const TargetStateSchema = z.literal(['private', 'public']);
 const TagWeightSchema = z.literal(['core', 'defining', 'recurrent', 'incidental', 'unweighted']);
 const ContentRatingSchema = z.literal(['safe', 'suggestive', 'erotica', 'pornographic']);
-const ComparisonSchema = z.literal(['>', '>=', '=', '<=', '<']);
+const ComparisonSchema = z.literal(['gt', 'gte', 'eq', 'lte', 'lt']);
 const OperatorSchema = z.literal(['AND', 'OR']);
+
+const RuleClauseAllSchema = z.strictObject({
+  type: z.literal('all'),
+});
+const RuleClauseAllSchemaPartial = z.strictObject({
+  type: z.literal('all'),
+}).partial();
 
 const RuleClauseContentRatingSchema = z.strictObject({
   type: z.literal('contentRating'),
@@ -85,11 +97,13 @@ const RuleClauseUserRatingSchemaPartial = z.strictObject({
 }).partial();
 
 const RuleClauseSchema = z.discriminatedUnion('type', [
+  RuleClauseAllSchema,
   RuleClauseContentRatingSchema,
   RuleClauseTagSchema,
   RuleClauseUserRatingSchema,
 ]);
 const RuleClauseSchemaPartial = z.discriminatedUnion('type', [
+  RuleClauseAllSchemaPartial,
   RuleClauseContentRatingSchemaPartial,
   RuleClauseTagSchemaPartial,
   RuleClauseUserRatingSchemaPartial,
@@ -98,6 +112,7 @@ const RuleClauseSchemaPartial = z.discriminatedUnion('type', [
 const RuleSchema = z.strictObject({
   id: z.string(),
   name: z.string().optional(),
+  description: z.string().optional(),
   operator: OperatorSchema,
   clauses: z.array(RuleClauseSchema),
   targetPrivacy: TargetStateSchema,
@@ -105,6 +120,7 @@ const RuleSchema = z.strictObject({
 const RuleSchemaPartial = z.strictObject({
   id: z.string(),
   name: z.string().optional(),
+  description: z.string().optional(),
   operator: OperatorSchema,
   clauses: z.array(RuleClauseSchemaPartial),
   targetPrivacy: TargetStateSchema,

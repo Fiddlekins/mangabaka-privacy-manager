@@ -89,7 +89,7 @@ export function BananaDisplay() {
     return bananas;
   });
   return (
-    <div className="@container relative overflow-hidden rounded-t-xl aspect-4/3 bg-muted/50">
+    <div className="@container relative overflow-hidden aspect-4/3 bg-muted/50 border-b">
       {bananas.map((banana, index) => (
         <BananaIcon
           key={index}

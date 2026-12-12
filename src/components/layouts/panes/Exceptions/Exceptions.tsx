@@ -1,3 +1,4 @@
+import {PrivacySwitch} from "@/components/blocks/PrivacySwitch.tsx";
 import {ContentRatingBadge} from "@/components/blocks/Series/ContentRatingBadge.tsx";
 import {ExceptionToggleButtons} from "@/components/blocks/Series/ExceptionToggleButtons.tsx";
 import {SeriesCardContainer} from "@/components/blocks/Series/SeriesCardContainer.tsx";
@@ -7,52 +8,39 @@ import {SeriesTypeBadge} from "@/components/blocks/Series/SeriesTypeBadge.tsx";
 import {seriesColumnCount$} from "@/components/blocks/Series/utils/seriesColumnCount.ts";
 import {ViewOnMangaBakaButton} from "@/components/blocks/Series/ViewOnMangaBakaButton.tsx";
 import {VirtualList} from "@/components/blocks/VirtualList.tsx";
-import {Button} from "@/components/ui/button.tsx";
-import {Switch} from "@/components/ui/switch.tsx";
-import {type LibraryEntry, mbData$} from "@/state/mbData.ts";
 import {config$} from "@/state/config.ts";
+import {type LibraryEntry, mbData$} from "@/state/mbData.ts";
 import type {Observable} from "@legendapp/state";
 import {useValue} from "@legendapp/state/react";
-import {EyeIcon, HatGlassesIcon} from "lucide-react";
 import * as React from "react";
-import {useMemo} from "react";
+import {useCallback, useMemo} from "react";
 
-function PrivacySwitch(
+function WiredPrivacySwitch(
   {
     libraryEntry$,
   }: {
     libraryEntry$: Observable<LibraryEntry>,
   }) {
   const isTargetPrivate = useValue(libraryEntry$.isTargetPrivate);
+  const onClick = useCallback(() => {
+    const currentValue = libraryEntry$.isTargetPrivate.peek();
+    const newValue = !currentValue;
+    libraryEntry$.isTargetPrivate.set(newValue);
+    const seriesId = libraryEntry$.seriesId.peek();
+    const {is_private} = mbData$.seriesIdToLibraryEntry.peek()[seriesId]!.entry;
+    if (newValue === is_private) {
+      config$.unsyncedExceptionTargetStates[seriesId]?.delete();
+    } else {
+      config$.unsyncedExceptionTargetStates[seriesId]?.set(newValue ? 'private' : 'public');
+    }
+  }, [libraryEntry$]);
 
   return (
-    <Button
-      asChild
-      size="sm"
-      variant="outline"
-      className="w-30 justify-start select-none"
-      onClick={() => {
-        const currentValue = libraryEntry$.isTargetPrivate.peek();
-        const newValue = !currentValue;
-        libraryEntry$.isTargetPrivate.set(newValue);
-        const seriesId = libraryEntry$.seriesId.peek();
-        const {is_private} = mbData$.seriesIdToLibraryEntry.peek()[seriesId]!.entry;
-        if (newValue === is_private) {
-          config$.unsyncedExceptionTargetStates[seriesId]?.delete();
-        } else {
-          config$.unsyncedExceptionTargetStates[seriesId]?.set(newValue ? 'private' : 'public');
-        }
-      }}
-    >
-      <div
-        role="button"
-      >
-        {isTargetPrivate ? <HatGlassesIcon/> : <EyeIcon/>}
-        <Switch size={'sm'} checked={isTargetPrivate}/>
-        {isTargetPrivate ? 'Private' : 'Public'}
-      </div>
-    </Button>
-  )
+    <PrivacySwitch
+      isPrivate={isTargetPrivate}
+      onClick={onClick}
+    />
+  );
 }
 
 function SeriesCardContent(
@@ -76,7 +64,7 @@ function SeriesCardContent(
       </div>
       <div className="flex gap-2">
         <ExceptionToggleButtons seriesId={seriesId}/>
-        <PrivacySwitch libraryEntry$={libraryEntry$}/>
+        <WiredPrivacySwitch libraryEntry$={libraryEntry$}/>
         <ViewOnMangaBakaButton seriesId={seriesId} size={'sm'}/>
       </div>
     </div>
